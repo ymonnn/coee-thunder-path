@@ -446,15 +446,17 @@
   wrapper.className = "video-wrapper";
 
   const iframe = document.createElement("iframe");
-  // klasyczny embed YouTube
-  iframe.src = `https://www.youtube.com/embed/${page.videoId}?rel=0`;
+  // domena nocookie + poprawna polityka referrera
+  iframe.src = `https://www.youtube-nocookie.com/embed/${page.videoId}?rel=0`;
   iframe.allow =
     "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
   iframe.allowFullscreen = true;
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
 
   wrapper.appendChild(iframe);
   pageMediaEl.appendChild(wrapper);
 }
+
 
 
       // Linki
@@ -509,4 +511,5 @@
   </script>
 </body>
 </html>
+
 

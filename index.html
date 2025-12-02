@@ -245,7 +245,6 @@
   <!-- HOME SCREEN -->
   <section id="home-screen">
     <div id="home-title">Are you ready for thunder?!</div>
-    <!-- Podmień src na swoje zdjęcie -->
     <img
       id="home-image"
       src="images/welcome.png"
@@ -293,7 +292,7 @@
             Welcome to the College! Which path do you choose?
           </p>
         `,
-        image: "images/castle.jpg", // podmień na swój plik / URL
+        image: "images/castle.jpg",
         links: [2, 3],
       },
       2: {
@@ -325,7 +324,7 @@
         body: `
           <p>That’s the beginning.</p>
         `,
-        videoId: "gCaLG_GdNKk", // ID z YouTube
+        videoId: "gCaLG_GdNKk",
         links: [6],
       },
       5: {
@@ -337,7 +336,7 @@
           </p>
         `,
         image: "images/visualization.jpg",
-        links: [], // na razie bez dalszych linków
+        links: [],
       },
       6: {
         id: 6,
@@ -348,7 +347,7 @@
           </p>
         `,
         image: "images/design.jpg",
-        links: [2, 7], // dodany link do ankiety
+        links: [2, 7],
       },
       7: {
         id: 7,
@@ -382,13 +381,13 @@
             </iframe>
           </div>
         `,
-        links: [], // możesz dodać np. [1] jeśli chcesz pętlę
+        links: [],
       },
     };
 
     // --- STAN GRY ---
 
-    let discoveredPages = new Set(); // pusto na starcie, odkryjemy dopiero po kliknięciu na Home
+    let discoveredPages = new Set();
     let currentPageId = null;
 
     // --- ELEMENTY DOM ---
@@ -432,7 +431,6 @@
       pageIdEl.textContent = `Page ID: ${page.id}`;
       pageBodyEl.innerHTML = page.body;
 
-      // Media: obraz lub wideo
       pageMediaEl.innerHTML = "";
 
       if (page.image) {
@@ -440,26 +438,32 @@
         img.src = page.image;
         img.alt = page.title;
         pageMediaEl.appendChild(img);
-  
-        if (page.videoId) {
-  const wrapper = document.createElement("div");
-  wrapper.className = "video-wrapper";
+      }
 
-  const iframe = document.createElement("iframe");
-  // domena nocookie + poprawna polityka referrera
-  iframe.src = `https://www.youtube-nocookie.com/embed/${page.videoId}?rel=0`;
-  iframe.allow =
-    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-  iframe.allowFullscreen = true;
-  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      if (page.videoId) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "video-wrapper";
 
-  wrapper.appendChild(iframe);
-  pageMediaEl.appendChild(wrapper);
-}
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube-nocookie.com/embed/${page.videoId}?rel=0`;
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
 
+        wrapper.appendChild(iframe);
+        pageMediaEl.appendChild(wrapper);
 
+        const fallback = document.createElement("p");
+        fallback.style.fontSize = "12px";
+        fallback.style.color = "#9ca3af";
+        fallback.style.textAlign = "center";
+        fallback.innerHTML =
+          `If the video does not load, you can watch it on ` +
+          `<a href="https://www.youtube.com/watch?v=${page.videoId}" target="_blank" rel="noopener noreferrer">YouTube</a>.`;
+        pageMediaEl.appendChild(fallback);
+      }
 
-      // Linki
       pageLinksEl.innerHTML = "";
       page.links.forEach((targetId) => {
         const targetPage = PAGES[targetId];
@@ -485,7 +489,6 @@
         return;
       }
 
-      // odkrywamy stronę, jeśli wchodzimy przez link
       if (fromLink && !discoveredPages.has(id)) {
         discoveredPages.add(id);
       }
@@ -496,20 +499,18 @@
     }
 
     function startGame() {
-      // chowamy home, pokazujemy layout
       homeScreenEl.style.display = "none";
       gameLayoutEl.classList.add("visible");
 
-      // odkrywamy Page 1 jako pierwszą
       discoveredPages.add(1);
       navigateToPage(1, true);
     }
 
-    // --- LISTENERY ---
-
-    homeImageEl.addEventListener("click", startGame);
+    if (homeImageEl) {
+      homeImageEl.addEventListener("click", startGame);
+    } else {
+      console.error("homeImageEl not found");
+    }
   </script>
 </body>
 </html>
-
-

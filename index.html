@@ -440,22 +440,22 @@
         img.src = page.image;
         img.alt = page.title;
         pageMediaEl.appendChild(img);
-      }
+  
+        if (page.videoId) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "video-wrapper";
 
-      if (page.videoId) {
-        const wrapper = document.createElement("div");
-        wrapper.className = "video-wrapper";
+  const iframe = document.createElement("iframe");
+  // klasyczny embed YouTube
+  iframe.src = `https://www.youtube.com/embed/${page.videoId}?rel=0`;
+  iframe.allow =
+    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.allowFullscreen = true;
 
-        const iframe = document.createElement("iframe");
-        iframe.src = `https://www.youtube-nocookie.com/embed/${page.videoId}`;
-        iframe.allow =
-          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-        iframe.allowFullscreen = true;
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  wrapper.appendChild(iframe);
+  pageMediaEl.appendChild(wrapper);
+}
 
-        wrapper.appendChild(iframe);
-        pageMediaEl.appendChild(wrapper);
-      }
 
       // Linki
       pageLinksEl.innerHTML = "";
@@ -509,3 +509,4 @@
   </script>
 </body>
 </html>
+

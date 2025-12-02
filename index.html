@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>CoEE – Thunder Path</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b0b0f;
+      color: #f5f5f5;
+    }
+
+    a {
+      color: #60a5fa;
+    }
+
+    /* --- HOME SCREEN --- */
+
+    #home-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    #home-title {
+      font-size: 32px;
+      margin-bottom: 24px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    #home-image {
+      max-width: 320px;
+      width: 80%;
+      height: auto;
+      cursor: pointer;
+      border-radius: 16px;
+      border: 2px solid #f97316;
+      padding: 4px;
+      transition: transform 0.1s, box-shadow 0.15s;
+    }
+
+    #home-image:hover {
+      transform: scale(1.03);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    #home-hint {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #a3a3a3;
+    }
+
+    /* --- MAIN LAYOUT --- */
+
+    .layout {
+      display: none; /* na start ukryte, pokazujemy po kliknięciu w home image */
+      min-height: 100vh;
+    }
+
+    .layout.visible {
+      display: flex;
+    }
+
+    /* Lewa kolumna – spis stron */
+    .sidebar {
+      width: 260px;
+      padding: 16px;
+      border-right: 1px solid #27272f;
+      background: #11111a;
+    }
+
+    .sidebar h2 {
+      font-size: 15px;
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar li {
+      margin-bottom: 6px;
+    }
+
+    .sidebar button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      color: #e5e7eb;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.15s, color 0.15s, transform 0.05s;
+      line-height: 1.3;
+    }
+
+    .sidebar button:hover {
+      background: #1f2937;
+      transform: translateY(-1px);
+    }
+
+    .sidebar button.active {
+      background: #3b82f6;
+      color: #ffffff;
+    }
+
+    /* Prawa kolumna – content */
+
+    .content {
+      flex: 1;
+      padding: 24px;
+      max-width: 900px;
+    }
+
+    .page-title {
+      font-size: 26px;
+      margin-top: 0;
+      margin-bottom: 4px;
+    }
+
+    .page-id {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 20px;
+    }
+
+    .page-body {
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    /* Obraz i wideo */
+    .page-media {
+      margin-bottom: 24px;
+    }
+
+    .page-media img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto 16px;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .video-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .links-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      margin-top: 0;
+      color: #e5e7eb;
+    }
+
+    .page-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .page-links button {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      background: #111827;
+      color: #e5e7eb;
+      transition: background 0.15s, transform 0.05s, box-shadow 0.1s;
+    }
+
+    .page-links button:hover {
+      background: #1f2937;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .page-links button.discovered {
+      border: 1px solid #22c55e;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 12px;
+    }
+
+    .survey-block {
+      margin: 20px 0 32px;
+    }
+
+    @media (max-width: 800px) {
+      .layout.visible {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #27272f;
+      }
+
+      .content {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HOME SCREEN -->
+  <section id="home-screen">
+    <div id="home-title">Are you ready for thunder?!</div>
+    <!-- Podmień src na swoje zdjęcie -->
+    <img
+      id="home-image"
+      src="images/welcome.png"
+      alt="Thunder image"
+    />
+    <div id="home-hint">
+      Click the image to begin your path through the College.
+    </div>
+  </section>
+
+  <!-- GŁÓWNY UKŁAD GRY -->
+  <div class="layout" id="game-layout">
+    <!-- Lewa kolumna: odkryte strony -->
+    <aside class="sidebar">
+      <h2>Discovered pages</h2>
+      <ul id="discovered-list"></ul>
+    </aside>
+
+    <!-- Prawa kolumna: aktualna strona -->
+    <main class="content">
+      <h1 class="page-title" id="page-title"></h1>
+      <div class="page-id" id="page-id"></div>
+      <div class="page-body" id="page-body"></div>
+
+      <div class="page-media" id="page-media"></div>
+
+      <h3 class="links-title">Available links:</h3>
+      <div class="page-links" id="page-links"></div>
+
+      <div class="hint">
+        By following these links you uncover new moments of the College experience.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // --- DEFINICJA STRON ---
+
+    const PAGES = {
+      1: {
+        id: 1,
+        title: "Page 1 – Welcome",
+        body: `
+          <p style="text-align:center;">
+            Welcome to the College! Which path do you choose?
+          </p>
+        `,
+        image: "images/castle.jpg", // podmień na swój plik / URL
+        links: [2, 3],
+      },
+      2: {
+        id: 2,
+        title: "Page 2 – Arrival",
+        body: `
+          <p>
+            These are the first moments at the castle. Why do some of them hold the signs?
+          </p>
+        `,
+        image: "images/arrival.jpg",
+        links: [4, 5],
+      },
+      3: {
+        id: 3,
+        title: "Page 3 – Chairs",
+        body: `
+          <p>
+            We can’t explain why we did this, but it happened on the first day of the 2025 edition.
+            We have always been serious about the playfulness.
+          </p>
+        `,
+        image: "images/chairs.jpg",
+        links: [4, 6],
+      },
+      4: {
+        id: 4,
+        title: "Page 4 – Old trailer",
+        body: `
+          <p>That’s the beginning.</p>
+        `,
+        videoId: "gCaLG_GdNKk", // ID z YouTube
+        links: [6],
+      },
+      5: {
+        id: 5,
+        title: "Page 5 – Visualization",
+        body: `
+          <p style="text-align:center;">
+            Close your eyes for a moment and imagine yourself walking through the halls of the castle.
+          </p>
+        `,
+        image: "images/visualization.jpg",
+        links: [], // na razie bez dalszych linków
+      },
+      6: {
+        id: 6,
+        title: "Page 6 – Design",
+        body: `
+          <p>
+            Design is how we turn intentions into experiences: from chairs on the lawn to moments that stay with you for years.
+          </p>
+        `,
+        image: "images/design.jpg",
+        links: [2, 7], // dodany link do ankiety
+      },
+      7: {
+        id: 7,
+        title: "Page 7 – Survey",
+        body: `
+          <p>
+            Before you leave, tell us a bit about how this Thunder Path felt for you.
+          </p>
+
+          <div class="survey-block">
+            <iframe 
+              src="https://docs.google.com/forms/d/e/1FAIpQLSdBhSfPm_EKgeImQW-wLokolNj-Er6xauB9qn3IjaN40ZrX9w/viewform?embedded=true" 
+              width="100%" 
+              height="628" 
+              frameborder="0" 
+              marginheight="0" 
+              marginwidth="0">
+              Loading…
+            </iframe>
+          </div>
+
+          <h3>How others responded</h3>
+          <div class="survey-block">
+            <iframe 
+              width="100%" 
+              height="371" 
+              seamless 
+              frameborder="0" 
+              scrolling="no" 
+              src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTpJzB0HGtOOr_PSDy7cIbkJN5H65lkqRM_lARKoLME431KFIVimEg3mWYeIcVzAcHjOuSgyRumNa0a/pubchart?oid=333979569&amp;format=interactive">
+            </iframe>
+          </div>
+        `,
+        links: [], // możesz dodać np. [1] jeśli chcesz pętlę
+      },
+    };
+
+    // --- STAN GRY ---
+
+    let discoveredPages = new Set(); // pusto na starcie, odkryjemy dopiero po kliknięciu na Home
+    let currentPageId = null;
+
+    // --- ELEMENTY DOM ---
+
+    const homeScreenEl = document.getElementById("home-screen");
+    const homeImageEl = document.getElementById("home-image");
+    const gameLayoutEl = document.getElementById("game-layout");
+
+    const discoveredListEl = document.getElementById("discovered-list");
+    const pageTitleEl = document.getElementById("page-title");
+    const pageIdEl = document.getElementById("page-id");
+    const pageBodyEl = document.getElementById("page-body");
+    const pageMediaEl = document.getElementById("page-media");
+    const pageLinksEl = document.getElementById("page-links");
+
+    // --- FUNKCJE ---
+
+    function renderSidebar() {
+      discoveredListEl.innerHTML = "";
+      const ids = Array.from(discoveredPages).sort((a, b) => a - b);
+
+      ids.forEach((id) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        const page = PAGES[id];
+        btn.textContent = `${page.title}`;
+        if (id === currentPageId) {
+          btn.classList.add("active");
+        }
+        btn.addEventListener("click", () => navigateToPage(id));
+        li.appendChild(btn);
+        discoveredListEl.appendChild(li);
+      });
+    }
+
+    function renderPageContent() {
+      const page = PAGES[currentPageId];
+      if (!page) return;
+
+      pageTitleEl.textContent = page.title;
+      pageIdEl.textContent = `Page ID: ${page.id}`;
+      pageBodyEl.innerHTML = page.body;
+
+      // Media: obraz lub wideo
+      pageMediaEl.innerHTML = "";
+
+      if (page.image) {
+        const img = document.createElement("img");
+        img.src = page.image;
+        img.alt = page.title;
+        pageMediaEl.appendChild(img);
+      }
+
+      if (page.videoId) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "video-wrapper";
+
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube-nocookie.com/embed/${page.videoId}`;
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+        wrapper.appendChild(iframe);
+        pageMediaEl.appendChild(wrapper);
+      }
+
+      // Linki
+      pageLinksEl.innerHTML = "";
+      page.links.forEach((targetId) => {
+        const targetPage = PAGES[targetId];
+        if (!targetPage) return;
+
+        const btn = document.createElement("button");
+        btn.textContent = `→ ${targetPage.title}`;
+        if (discoveredPages.has(targetId)) {
+          btn.classList.add("discovered");
+        }
+
+        btn.addEventListener("click", () => {
+          navigateToPage(targetId, true);
+        });
+
+        pageLinksEl.appendChild(btn);
+      });
+    }
+
+    function navigateToPage(id, fromLink = false) {
+      if (!PAGES[id]) {
+        console.warn("Page does not exist:", id);
+        return;
+      }
+
+      // odkrywamy stronę, jeśli wchodzimy przez link
+      if (fromLink && !discoveredPages.has(id)) {
+        discoveredPages.add(id);
+      }
+
+      currentPageId = id;
+      renderSidebar();
+      renderPageContent();
+    }
+
+    function startGame() {
+      // chowamy home, pokazujemy layout
+      homeScreenEl.style.display = "none";
+      gameLayoutEl.classList.add("visible");
+
+      // odkrywamy Page 1 jako pierwszą
+      discoveredPages.add(1);
+      navigateToPage(1, true);
+    }
+
+    // --- LISTENERY ---
+
+    homeImageEl.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
